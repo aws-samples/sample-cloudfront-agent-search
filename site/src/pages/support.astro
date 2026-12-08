@@ -1,0 +1,64 @@
+---
+import Base from '../layouts/Base.astro';
+import { faq } from '../data/faq.js';
+
+const strip = (html) => html.replace(/<[^>]+>/g, '');
+const count = faq.reduce((n, group) => n + group.items.length, 0);
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faq.flatMap((group) =>
+    group.items.map((item) => ({
+      '@type': 'Question',
+      name: item.q,
+      acceptedAnswer: { '@type': 'Answer', text: strip(item.a) },
+    })),
+  ),
+};
+---
+
+<Base
+  title="Support: frequently asked questions about the Kettlebird K2"
+  description={`Answers to the ${count} questions Kettlebird support hears most: voltage, delivery, pairing, keep warm, descaling, schedules and warranty claims.`}
+  breadcrumbs={[{ label: 'Home', href: '/' }, { label: 'Support' }]}
+>
+  <script type="application/ld+json" is:inline slot="head" set:html={JSON.stringify(jsonLd)} />
+  <div class="wrap" style="padding-bottom:5rem">
+    <div class="page-head">
+      <h1>Support</h1>
+      <p class="lede">
+        The {count} questions we are asked most, with short answers. Each one links to the guide that covers it in
+        full.
+      </p>
+    </div>
+    <div class="faq stack-lg">
+      {
+        faq.map((group) => (
+          <section>
+            <h2>{group.group}</h2>
+            {group.items.map((item) => (
+              <details open>
+                <summary>{item.q}</summary>
+                <div>
+                  <p set:html={item.a} />
+                </div>
+              </details>
+            ))}
+          </section>
+        ))
+      }
+      <section class="stack">
+        <h2>Still stuck?</h2>
+        <p>
+          Open the Kettlebird app and go to <em>Support</em>. A message sent from there includes the kettle's serial
+          number, firmware version and its last ten light codes, which saves a round of questions. We answer within two
+          working days, and within five for warranty claims.
+        </p>
+        <p>
+          If the app itself is the problem, check the <a href="/status">service status</a> page first, then the{' '}
+          <a href="/docs/light-codes">light codes</a> guide.
+        </p>
+      </section>
+    </div>
+  </div>
+</Base>

@@ -1,0 +1,85 @@
+---
+import Base from '../../layouts/Base.astro';
+import { recipes } from '../../data/recipes.js';
+import { canonicalUrl, tempPercent } from '../../lib/site.js';
+
+const recipe = recipes.find((r) => r.slug === Astro.params.slug);
+if (!recipe) return Astro.rewrite('/404');
+
+const others = recipes.filter((r) => r.kind === recipe.kind && r.slug !== recipe.slug).slice(0, 3);
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Recipe',
+  name: recipe.name,
+  description: recipe.intro,
+  recipeCategory: recipe.kind,
+  recipeYield: recipe.yields,
+  url: canonicalUrl(`/recipes/${recipe.slug}`),
+  recipeIngredient: [`${recipe.grams} g ${recipe.kind === 'Coffee' ? 'coffee' : 'tea'}`, `${recipe.water} water at ${recipe.temperature} °C`],
+  recipeInstructions: recipe.steps.map((text) => ({ '@type': 'HowToStep', text })),
+};
+---
+
+<Base
+  title={`${recipe.name} recipe at ${recipe.temperature} °C`}
+  description={`${recipe.name}: ${recipe.grams} g to ${recipe.water} of water at ${recipe.temperature} °C, ${recipe.time}. ${recipe.intro}`}
+  breadcrumbs={[{ label: 'Home', href: '/' }, { label: 'Recipes', href: '/recipes' }, { label: recipe.name }]}
+>
+  <article class="wrap" style="padding-bottom:5rem">
+    <script type="application/ld+json" is:inline set:html={JSON.stringify(jsonLd)} />
+    <div class="page-head">
+      <p class="meta">{recipe.kind} recipe</p>
+      <h1>{recipe.name}</h1>
+      <p class="lede">{recipe.intro}</p>
+    </div>
+
+    <div class="stack-lg">
+      <div style="max-width:var(--measure)">
+        <dl class="recipe-facts">
+          <div><dt>Temperature</dt><dd>{recipe.temperature} °C</dd></div>
+          <div><dt>{recipe.kind === 'Coffee' ? 'Coffee' : 'Tea'}</dt><dd>{recipe.grams} g</dd></div>
+          <div><dt>Water</dt><dd>{recipe.water}</dd></div>
+          <div><dt>Time</dt><dd>{recipe.time}</dd></div>
+          <div><dt>Makes</dt><dd>{recipe.yields}</dd></div>
+        </dl>
+        <div class="gauge" style={`--p:${tempPercent(recipe.temperature).toFixed(2)}%`} aria-hidden="true"></div>
+        <div class="gauge-ends" aria-hidden="true"><span>40 °C</span><span>100 °C</span></div>
+      </div>
+
+      <section class="stack">
+        <h2>Steps</h2>
+        <ol class="steps">
+          {recipe.steps.map((step) => <li><span>{step}</span></li>)}
+        </ol>
+      </section>
+
+      <section class="stack prose">
+        <h2 style="margin-top:0">Notes</h2>
+        <p>{recipe.notes}</p>
+        <p>
+          Temperatures for other drinks are in the <a href="/docs/brewing-temperatures">brewing temperatures</a> table.
+        </p>
+      </section>
+
+      {
+        others.length > 0 && (
+          <section class="stack">
+            <h2>More {recipe.kind.toLowerCase()} recipes</h2>
+            <ul class="rows">
+              {others.map((r) => (
+                <li>
+                  <a href={`/recipes/${r.slug}`}>{r.name}</a>
+                  <span class="muted">
+                    {r.grams} g to {r.water}, {r.time}
+                  </span>
+                  <span class="meta">{r.temperature} °C</span>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )
+      }
+    </div>
+  </article>
+</Base>

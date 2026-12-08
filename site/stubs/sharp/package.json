@@ -1,0 +1,7 @@
+{
+  "name": "sharp",
+  "version": "0.35.6",
+  "private": true,
+  "description": "Empty stand-in for Astro's optional image dependency. The site uses passthroughImageService, so sharp and its LGPL-licensed libvips binaries are never installed.",
+  "license": "MIT-0"
+}

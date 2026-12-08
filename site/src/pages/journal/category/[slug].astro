@@ -1,0 +1,35 @@
+---
+import Base from '../../../layouts/Base.astro';
+import ArticleList from '../../../components/ArticleList.astro';
+import JournalNav from '../../../components/JournalNav.astro';
+import { sortedArticles, categoriesOf } from '../../../lib/site.js';
+
+const all = await sortedArticles();
+const category = categoriesOf(all).find((c) => c.slug === Astro.params.slug);
+if (!category) return Astro.rewrite('/404');
+const articles = all.filter((a) => a.data.category === category.name);
+
+const blurbs = {
+  Tea: 'Leaf, temperature and time: why each tea wants the water it wants.',
+  Coffee: 'Pour-over, French press and the equipment that is worth having.',
+  Water: 'Hardness, limescale and what your tap water does to a kettle and a cup.',
+  Engineering: 'How the K2 works inside, and what a boil costs.',
+  'Release notes': 'What changed in each firmware version of the Kettlebird K2.',
+};
+---
+
+<Base
+  title={`${category.name}: articles in The Steep`}
+  description={`${articles.length} articles in the ${category.name} category of The Steep, the Kettlebird journal. ${blurbs[category.name]}`}
+  breadcrumbs={[{ label: 'Home', href: '/' }, { label: 'Journal', href: '/journal' }, { label: category.name }]}
+>
+  <JournalNav slot="sidebar" articles={all} current={category.slug} />
+  <div class="wrap" style="padding-bottom:5rem">
+    <div class="page-head">
+      <p class="meta">Category</p>
+      <h1>{category.name}</h1>
+      <p class="lede">{blurbs[category.name]}</p>
+    </div>
+    <ArticleList articles={articles} />
+  </div>
+</Base>

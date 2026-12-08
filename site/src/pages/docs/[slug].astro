@@ -1,0 +1,110 @@
+---
+import { getEntry, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import { GROUPS, sortedDocs, formatDate, isoDate } from '../../lib/site.js';
+
+const { slug } = Astro.params;
+const entry = await getEntry('docs', slug);
+if (!entry) return Astro.rewrite('/404');
+
+const { Content, headings } = await render(entry);
+const docs = await sortedDocs();
+const index = docs.findIndex((d) => d.id === entry.id);
+const previous = docs[index - 1];
+const next = docs[index + 1];
+const toc = headings.filter((h) => h.depth === 2 || h.depth === 3);
+---
+
+<Base
+  title={`${entry.data.title}: Kettlebird K2 documentation`}
+  description={entry.data.summary}
+  shell="docs"
+  breadcrumbs={[
+    { label: 'Home', href: '/' },
+    { label: 'Docs', href: '/docs/getting-started' },
+    { label: entry.data.group },
+    { label: entry.data.title },
+  ]}
+>
+  <nav class="docs-nav" slot="sidebar" aria-label="Documentation">
+    <details open>
+      <summary>All guides</summary>
+      <div>
+        {
+          GROUPS.map((group) => (
+            <>
+              <h2>{group}</h2>
+              <ul>
+                {docs
+                  .filter((d) => d.data.group === group)
+                  .map((d) => (
+                    <li>
+                      <a href={`/docs/${d.id}`} aria-current={d.id === entry.id ? 'page' : undefined}>
+                        {d.data.title}
+                      </a>
+                    </li>
+                  ))}
+              </ul>
+            </>
+          ))
+        }
+      </div>
+    </details>
+  </nav>
+
+  <article>
+    <div class="doc-head">
+      <h1>{entry.data.title}</h1>
+      <p class="lede">{entry.data.summary}</p>
+      <p class="meta">
+        Applies to the Kettlebird K2 (KB-K2). Last updated{' '}
+        <time datetime={isoDate(entry.data.updated)}>{formatDate(entry.data.updated)}</time>.
+      </p>
+    </div>
+    <div class="prose">
+      <Content />
+    </div>
+  </article>
+
+  {
+    toc.length > 1 && (
+      <nav class="docs-toc" slot="aside" aria-label="On this page">
+        <h2>On this page</h2>
+        <ul>
+          {toc.map((h) => (
+            <li class={`depth-${h.depth}`}>
+              <a href={`#${h.slug}`}>{h.text}</a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    )
+  }
+
+  <nav class="doc-pager" slot="after" aria-label="Previous and next guide">
+    {
+      previous && (
+        <a href={`/docs/${previous.id}`} rel="prev">
+          <span>Previous</span>
+          {previous.data.title}
+        </a>
+      )
+    }
+    {
+      next && (
+        <a href={`/docs/${next.id}`} rel="next">
+          <span>Next</span>
+          {next.data.title}
+        </a>
+      )
+    }
+  </nav>
+</Base>
+
+<script>
+  // On small screens the guide list starts collapsed so the page opens on its content.
+  document.addEventListener('astro:page-load', () => {
+    const list = document.querySelector('.docs-nav details');
+    if (list && window.matchMedia('(max-width: 820px)').matches) list.removeAttribute('open');
+  });
+</script>

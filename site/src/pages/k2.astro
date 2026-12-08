@@ -1,0 +1,153 @@
+---
+import Base from '../layouts/Base.astro';
+import Kettle from '../components/Kettle.astro';
+import { KETTLE, products } from '../data/products.js';
+import { canonicalUrl } from '../lib/site.js';
+
+const accessories = products.filter((p) => p.kind === 'Accessory');
+const swatches = { Graphite: '#2b3336', Porcelain: '#f1efe9', Moss: '#56684a' };
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Product',
+  name: KETTLE.name,
+  sku: KETTLE.partNumber,
+  description:
+    'A 1.5 liter smart electric kettle with a temperature probe, a keep-warm plate and a companion app.',
+  brand: { '@type': 'Brand', name: 'Kettlebird' },
+  color: KETTLE.colours.join(', '),
+  url: canonicalUrl('/k2'),
+  offers: { '@type': 'Offer', price: KETTLE.price, priceCurrency: 'USD', availability: 'https://schema.org/InStock' },
+};
+---
+
+<Base
+  title="Kettlebird K2 smart kettle: features, colours and price"
+  description={`The Kettlebird K2 (${KETTLE.partNumber}) is a 1.5 liter double-walled kettle with a temperature probe, a dial on the base and a companion app. $${KETTLE.price}.`}
+  breadcrumbs={[{ label: 'Home', href: '/' }, { label: 'The K2' }]}
+>
+  <script type="application/ld+json" is:inline set:html={JSON.stringify(jsonLd)} />
+  <div class="wrap">
+    <section class="hero">
+      <div class="hero-copy">
+        <h1>Kettlebird K2</h1>
+        <p class="lede">
+          A 1.5 liter electric kettle with a temperature probe in the water, a keep-warm plate under it and a dial on
+          the base. Turn the dial to a temperature, press the button, and the K2 stops within one degree of it.
+        </p>
+        <p class="price">${KETTLE.price}</p>
+        <ul class="swatches" aria-label="Colours">
+          {
+            KETTLE.colours.map((colour) => (
+              <li>
+                <span class="swatch" style={`--c:${swatches[colour]}`} />
+                {colour}
+              </li>
+            ))
+          }
+        </ul>
+        <p class="muted">
+          Model {KETTLE.partNumber}. Sold in a 230 V version (1800 W) and a 120 V version (1500 W). Free delivery, 30-day
+          returns, two-year warranty.
+        </p>
+      </div>
+      <div class="hero-art">
+        <Kettle readout="93" label="Side view of the Kettlebird K2 on its base, the light ring glowing green" />
+      </div>
+    </section>
+  </div>
+
+  <section class="section">
+    <div class="wrap split">
+      <div class="stack">
+        <h2>A probe in the water, not a guess</h2>
+        <p>
+          Most variable-temperature kettles measure the temperature of the base plate and estimate the water from it.
+          The K2 has a probe that stands 18 mm up from the floor of the kettle, in the water itself. The kettle reads it
+          four times a second and eases off the power for the last five degrees, so it arrives at the target without
+          overshooting.
+        </p>
+        <p>
+          That is why the minimum fill is 0.3 liters: with less, the probe is not covered. It is also how the kettle
+          finds the local boiling point in <a href="/docs/altitude-mode">Altitude mode</a>.
+        </p>
+      </div>
+      <div class="stack">
+        <h2>A dial you can use with wet hands</h2>
+        <p>
+          The base has one button and one dial. Each click of the dial is one degree, from 40 °C to 100 °C, shown on a
+          display that is readable in daylight. Press the button once to heat. Press and hold the dial for three seconds
+          to lock the controls against small hands.
+        </p>
+        <p>
+          The app adds schedules, Altitude mode and firmware updates. Nothing else needs it; see{' '}
+          <a href="/docs/dial-and-controls">dial and controls</a>.
+        </p>
+      </div>
+      <div class="stack">
+        <h2>Double-walled and quiet</h2>
+        <p>
+          The inside is a single pressing of 304 stainless steel with no plastic below the water line. An air gap
+          separates it from the outer shell, so the outside stays below 45 °C with boiling water inside, and a full
+          kettle at 80 °C left off the base loses only about 3 °C in ten minutes.
+        </p>
+        <p>The air gap also muffles the kettle. A full boil peaks at 52 dB measured at one meter.</p>
+      </div>
+      <div class="stack">
+        <h2>Keep warm that knows when to stop</h2>
+        <p>
+          After reaching the target the K2 holds it for up to 60 minutes, pulsing the element at low power. Opening the
+          lid ends keep warm, because an open kettle wastes heat and the reading is no longer true.
+        </p>
+        <p>Details and the energy it uses are in <a href="/docs/keep-warm">keep warm</a>.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>Specifications</h2>
+      </div>
+      <dl class="spec-list">
+        <div><dt>Capacity</dt><dd>1.5 liters maximum, 0.3 liters minimum</dd></div>
+        <div><dt>Temperature range</dt><dd>40 °C to 100 °C in steps of 1 °C</dd></div>
+        <div><dt>Power</dt><dd>1800 W at 230 V; 1500 W at 120 V</dd></div>
+        <div><dt>Time to boil, full</dt><dd>About 4.5 minutes (230 V), about 6 minutes (120 V)</dd></div>
+        <div><dt>Keep warm</dt><dd>Up to 60 minutes</dd></div>
+        <div><dt>Wi-Fi</dt><dd>2.4 GHz only, WPA2 or WPA3</dd></div>
+        <div><dt>Weight, empty</dt><dd>1.1 kg</dd></div>
+        <div><dt>Height on base</dt><dd>24.5 cm</dd></div>
+        <div><dt>Cord length</dt><dd>0.75 m</dd></div>
+        <div><dt>Interior</dt><dd>304 stainless steel</dd></div>
+      </dl>
+      <p style="margin-top:1.5rem"><a href="/docs/limits">All limits and specifications</a></p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>In the box</h2>
+        <p class="lede">
+          The kettle, the power base with its fixed 0.75 m cord, one spout filter (fitted), and a printed quick-start
+          card. Accessories are sold separately.
+        </p>
+      </div>
+      <ul class="tiles">
+        {
+          accessories.map((p) => (
+            <li class="tile">
+              <p class="part-number">{p.partNumber}</p>
+              <h3>
+                <a href={`/shop/${p.slug}`}>{p.name}</a>
+              </h3>
+              <p>{p.blurb}</p>
+              <p>${p.price}</p>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+</Base>

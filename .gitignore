@@ -1,0 +1,12 @@
+.env
+.env.*
+.DS_Store
+node_modules/
+cdk.out/
+cdk.context.json
+*.tsbuildinfo
+*.log
+
+# Local notes: kept beside the code, never committed
+*.local
+*.local.*

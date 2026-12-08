@@ -1,0 +1,27 @@
+{
+  "name": "kettlebird-site",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Kettlebird demo product site: server-rendered Astro on a Node HTTP server (port 3000).",
+  "type": "module",
+  "main": "index.js",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "ASTRO_TELEMETRY_DISABLED=1 astro dev",
+    "build": "ASTRO_TELEMETRY_DISABLED=1 astro build",
+    "start": "node index.js"
+  },
+  "dependencies": {},
+  "devDependencies": {
+    "@astrojs/node": "11.1.14",
+    "@fontsource-variable/bricolage-grotesque": "5.3.0",
+    "@fontsource-variable/instrument-sans": "5.3.0",
+    "astro": "7.4.13",
+    "sharp": "file:./stubs/sharp"
+  },
+  "overrides": {
+    "sharp": "$sharp"
+  }
+}

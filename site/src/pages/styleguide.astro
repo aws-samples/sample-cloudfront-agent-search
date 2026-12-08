@@ -1,0 +1,109 @@
+---
+import Base from '../layouts/Base.astro';
+import Kettle from '../components/Kettle.astro';
+import { tempColor } from '../lib/site.js';
+
+const colours = [
+  ['Porcelain', '--porcelain', 'Page background'],
+  ['Ink', '--ink', 'Text, footer'],
+  ['Enamel', '--enamel', 'Links, buttons, the kettle'],
+  ['Enamel deep', '--enamel-deep', 'Dark sections'],
+  ['Steam', '--steam', 'Hover and code backgrounds'],
+  ['Yolk', '--yolk', 'The mark, callouts, mid scale'],
+  ['Ember', '--ember', 'Hot end of the scale'],
+  ['Water', '--water', 'Cool end of the scale'],
+];
+const scale = [40, 50, 60, 70, 80, 90, 100];
+---
+
+<Base
+  title="Internal style guide"
+  description="The Kettlebird design system: colours, type, buttons and components. Internal reference, not for search engines."
+  noindex
+  breadcrumbs={[{ label: 'Home', href: '/' }, { label: 'Style guide' }]}
+>
+  <div class="wrap" style="padding-bottom:5rem">
+    <div class="page-head">
+      <h1>Style guide</h1>
+      <p class="lede">
+        Internal reference for people building Kettlebird pages. This page is marked noindex and is left out of the
+        sitemap. Internal swatch reference: zebra-finch-swatch.
+      </p>
+    </div>
+
+    <div class="stack-lg">
+      <section class="stack">
+        <h2>Colour</h2>
+        <ul class="swatch-grid">
+          {
+            colours.map(([name, token, use]) => (
+              <li>
+                <span class="swatch-block" style={`--c:var(${token})`} />
+                <strong>{name}</strong>
+                <code>{token}</code>
+                <span class="muted">{use}</span>
+              </li>
+            ))
+          }
+        </ul>
+      </section>
+
+      <section class="stack">
+        <h2>Temperature scale</h2>
+        <p class="muted">Colour encodes temperature and nothing else. Do not use the scale as decoration.</p>
+        <ul class="swatch-grid">
+          {
+            scale.map((t) => (
+              <li>
+                <span class="swatch-block" style={`--c:${tempColor(t)}`} />
+                <strong>{t} °C</strong>
+              </li>
+            ))
+          }
+        </ul>
+      </section>
+
+      <section class="stack">
+        <h2>Type</h2>
+        <p class="muted">Bricolage Grotesque for headings and figures. Instrument Sans for everything else. Sentence case throughout.</p>
+        <h1>Heading one, 800 weight</h1>
+        <h2>Heading two, 700 weight</h2>
+        <h3>Heading three, 700 weight</h3>
+        <p class="lede">Lede paragraph: one or two sentences that say what the page is for.</p>
+        <p style="max-width:var(--measure)">
+          Body copy is set at 17 px with a line height of 1.6 and a measure of 68 characters. Write temperatures with a
+          space and the degree sign (80 °C), and part numbers in full (KB-F2).
+        </p>
+      </section>
+
+      <section class="stack">
+        <h2>Buttons</h2>
+        <div class="actions">
+          <a class="button" href="/styleguide">Primary action</a>
+          <a class="button button-quiet" href="/styleguide">Secondary action</a>
+        </div>
+      </section>
+
+      <section class="stack">
+        <h2>Ring colours</h2>
+        <ul class="ring-codes">
+          <li style="--c:var(--ring-green)"><span class="ring-bar"></span><h3>Green</h3></li>
+          <li style="--c:var(--ring-amber)"><span class="ring-bar"></span><h3>Amber</h3></li>
+          <li style="--c:var(--ring-red)"><span class="ring-bar"></span><h3>Red</h3></li>
+          <li style="--c:var(--ring-blue)"><span class="ring-bar blink"></span><h3>Blinking blue</h3></li>
+          <li style="--c:var(--ring-violet)"><span class="ring-bar"></span><h3>Violet</h3></li>
+        </ul>
+      </section>
+
+      <section class="stack">
+        <h2>Illustration</h2>
+        <p class="muted">One kettle, drawn flat, side on. Change the ring colour and the readout; change nothing else.</p>
+        <div style="display:flex;gap:2rem;flex-wrap:wrap">
+          <div style="width:10rem"><Kettle readout="75" steam={false} ring="var(--ring-green)" /></div>
+          <div style="width:10rem"><Kettle readout="60" steam={false} ring="var(--ring-amber)" /></div>
+          <div style="width:10rem"><Kettle readout="--" steam={false} ring="var(--ring-red)" /></div>
+        </div>
+      </section>
+    </div>
+  </div>
+</Base>

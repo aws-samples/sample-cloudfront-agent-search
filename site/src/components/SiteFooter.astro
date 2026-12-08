@@ -1,0 +1,48 @@
+---
+// The timestamp makes the HTML bytes differ on every request while the
+// content inside <main> stays the same.
+const renderedAt = new Date().toISOString();
+---
+
+<footer class="site-footer">
+  <div class="site-footer-inner">
+    <div class="footer-brand">
+      <p class="footer-wordmark">Kettlebird</p>
+      <p>Makers of the K2, a 1.5 liter kettle that heats water to the degree and holds it there.</p>
+    </div>
+    <nav class="footer-nav" aria-label="Footer">
+      <div>
+        <h2>Product</h2>
+        <ul>
+          <li><a href="/journal">The Steep journal</a></li>
+          <li><a href="/k2">The K2</a></li>
+          <li><a href="/shop">Parts and accessories</a></li>
+          <li><a href="/recipes">Brew recipes</a></li>
+          <li><a href="/about">About Kettlebird</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2>Help</h2>
+        <ul>
+          <li><a href="/docs/getting-started">Getting started</a></li>
+          <li><a href="/docs/light-codes">Light codes</a></li>
+          <li><a href="/support">Support</a></li>
+          <li><a href="/status">Service status</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2>Policies</h2>
+        <ul>
+          <li><a href="/docs/warranty">Warranty</a></li>
+          <li><a href="/docs/returns">Returns</a></li>
+          <li><a href="/docs/app-data-privacy">Privacy of app data</a></li>
+          <li><a href="/docs/safety">Safety</a></li>
+        </ul>
+      </div>
+    </nav>
+    <p class="footer-meta">
+      Kettlebird is a fictional company. This site is a demonstration.
+      <span class="rendered-at">Rendered at <time datetime={renderedAt}>{renderedAt}</time></span>
+    </p>
+  </div>
+</footer>
