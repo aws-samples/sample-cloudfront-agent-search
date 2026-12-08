@@ -1,0 +1,36 @@
+---
+import Base from '../../../layouts/Base.astro';
+import ArticleList from '../../../components/ArticleList.astro';
+import JournalNav from '../../../components/JournalNav.astro';
+import { sortedArticles, tagsOf } from '../../../lib/site.js';
+
+const all = await sortedArticles();
+const tag = tagsOf(all).find((t) => t === Astro.params.slug);
+if (!tag) return Astro.rewrite('/404');
+const articles = all.filter((a) => a.data.tags.includes(tag));
+const label = tag.replace(/-/g, ' ');
+---
+
+<Base
+  title={`Articles tagged ${label} in The Steep`}
+  description={`${articles.length} ${articles.length === 1 ? 'article' : 'articles'} tagged ${label} in The Steep, the Kettlebird journal.`}
+  breadcrumbs={[{ label: 'Home', href: '/' }, { label: 'Journal', href: '/journal' }, { label: `Tag: ${label}` }]}
+>
+  <JournalNav slot="sidebar" articles={all} />
+  <div class="wrap" style="padding-bottom:3rem">
+    <div class="page-head">
+      <p class="meta">Tag</p>
+      <h1>{label}</h1>
+      <p class="lede">
+        {articles.length} {articles.length === 1 ? 'article' : 'articles'} tagged {label}, newest first.
+      </p>
+    </div>
+    <ArticleList articles={articles} />
+  </div>
+  <nav class="wrap tag-nav" slot="after" aria-label="All tags">
+    <h2>All tags</h2>
+    <ul class="tag-list">
+      {tagsOf(all).map((t) => <li><a href={`/journal/tag/${t}`} aria-current={t === tag ? 'page' : undefined}>{t.replace(/-/g, ' ')}</a></li>)}
+    </ul>
+  </nav>
+</Base>

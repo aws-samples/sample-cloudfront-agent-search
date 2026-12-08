@@ -1,0 +1,33 @@
+---
+// Side view of the K2. Decorative: every fact it shows is also in the text.
+const { ring = 'var(--ring-green)', readout = '80', steam = true, label } = Astro.props;
+---
+
+<svg
+  class="kettle"
+  viewBox="0 0 340 360"
+  role={label ? 'img' : undefined}
+  aria-label={label}
+  aria-hidden={label ? undefined : 'true'}
+  focusable="false"
+>
+  {
+    steam && (
+      <g class="kettle-steam" fill="none" stroke="var(--steam-line)" stroke-width="5" stroke-linecap="round">
+        <path d="M44 84c-10-12 10-20 0-34" />
+        <path d="M66 70c-10-12 10-20 0-34" />
+        <path d="M24 76c-8-10 8-16 0-28" />
+      </g>
+    )
+  }
+  <path d="M232 130c66-4 70 128 6 132" fill="none" stroke="var(--kettle-trim, var(--ink))" stroke-width="20" stroke-linecap="round"></path>
+  <path d="M104 128 54 98l-8 12 44 62z" fill="var(--kettle-body-dark)"></path>
+  <path d="M84 300c0-88 12-160 26-204h120c14 44 26 116 26 204z" fill="var(--kettle-body)"></path>
+  <path d="M110 96c-14 44-26 116-26 204h30c0-88 8-160 18-204z" fill="var(--kettle-body-dark)" opacity=".55"></path>
+  <path d="M106 96c8-24 120-24 128 0z" fill="var(--kettle-trim, var(--ink))"></path>
+  <rect x="156" y="60" width="28" height="18" rx="9" fill="var(--kettle-trim, var(--ink))"></rect>
+  <rect x="140" y="188" width="64" height="40" rx="8" fill="var(--enamel-deep)"></rect>
+  <text x="172" y="216" text-anchor="middle" font-family="'Bricolage Grotesque Variable', sans-serif" font-weight="700" font-size="24" fill="var(--porcelain)">{readout}°</text>
+  <rect class="kettle-ring" x="74" y="300" width="192" height="12" rx="6" fill={ring}></rect>
+  <rect x="62" y="312" width="216" height="26" rx="13" fill="var(--kettle-trim, var(--ink))"></rect>
+</svg>

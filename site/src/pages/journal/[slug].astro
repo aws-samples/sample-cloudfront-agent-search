@@ -1,0 +1,92 @@
+---
+import { getEntry, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import ArticleFigure from '../../components/ArticleFigure.astro';
+import ArticleList from '../../components/ArticleList.astro';
+import JournalNav from '../../components/JournalNav.astro';
+import { authorBySlug } from '../../data/authors.js';
+import { canonicalUrl, formatDate, isoDate, readingMinutes, relatedTo, slugify, sortedArticles } from '../../lib/site.js';
+
+const entry = await getEntry('journal', Astro.params.slug);
+if (!entry) return Astro.rewrite('/404');
+
+const { Content } = await render(entry);
+const all = await sortedArticles();
+const author = authorBySlug(entry.data.author);
+const minutes = readingMinutes(entry);
+const related = relatedTo(entry, all);
+const url = canonicalUrl(`/journal/${entry.id}`);
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Article',
+  headline: entry.data.title,
+  description: entry.data.description,
+  datePublished: entry.data.date.toISOString(),
+  articleSection: entry.data.category,
+  keywords: entry.data.tags.join(', '),
+  timeRequired: `PT${minutes}M`,
+  mainEntityOfPage: url,
+  author: { '@type': 'Person', name: author.name, url: canonicalUrl(`/journal/authors/${author.slug}`) },
+  publisher: { '@type': 'Organization', name: 'Kettlebird' },
+};
+---
+
+<Base
+  title={`${entry.data.title} | The Steep`}
+  description={entry.data.description}
+  breadcrumbs={[
+    { label: 'Home', href: '/' },
+    { label: 'Journal', href: '/journal' },
+    { label: entry.data.category, href: `/journal/category/${slugify(entry.data.category)}` },
+    { label: entry.data.title },
+  ]}
+  article={{
+    published: entry.data.date.toISOString(),
+    author: author.name,
+    section: entry.data.category,
+    tags: entry.data.tags,
+  }}
+>
+  <JournalNav slot="sidebar" articles={all} current={slugify(entry.data.category)} />
+  <article class="wrap article">
+    <script type="application/ld+json" is:inline set:html={JSON.stringify(jsonLd)} />
+    <header class="article-head">
+      <p class="meta">
+        <a href={`/journal/category/${slugify(entry.data.category)}`}>{entry.data.category}</a>
+      </p>
+      <h1>{entry.data.title}</h1>
+      <p class="lede">{entry.data.description}</p>
+      <p class="byline">
+        By <a href={`/journal/authors/${author.slug}`}>{author.name}</a>, {author.role.toLowerCase()}.{' '}
+        <time datetime={isoDate(entry.data.date)}>{formatDate(entry.data.date)}</time>. {minutes} minute read.
+      </p>
+    </header>
+    <ArticleFigure figure={entry.data.figure} />
+    <div class="prose">
+      <Content />
+    </div>
+    <footer class="article-foot">
+      <p>
+        Tags:{' '}
+        {
+          entry.data.tags.map((tag, i) => (
+            <>
+              {i > 0 && ', '}
+              <a href={`/journal/tag/${tag}`}>{tag.replace(/-/g, ' ')}</a>
+            </>
+          ))
+        }
+      </p>
+      <p class="muted">{author.bio}</p>
+    </footer>
+    {
+      related.length > 0 && (
+        <section class="related" aria-labelledby="related-title">
+          <h2 id="related-title">Related articles</h2>
+          <ArticleList articles={related} heading="h3" />
+        </section>
+      )
+    }
+  </article>
+</Base>

@@ -1,0 +1,21 @@
+---
+const { current, total } = Astro.props;
+const href = (n) => (n === 1 ? '/journal' : `/journal/page/${n}`);
+const pages = Array.from({ length: total }, (_, i) => i + 1);
+---
+
+<nav class="pager wrap" aria-label="Journal pages">
+  {current > 1 ? <a href={href(current - 1)} rel="prev">Newer articles</a> : <span />}
+  <ol>
+    {
+      pages.map((n) => (
+        <li>
+          <a href={href(n)} aria-current={n === current ? 'page' : undefined}>
+            {n}
+          </a>
+        </li>
+      ))
+    }
+  </ol>
+  {current < total ? <a href={href(current + 1)} rel="next">Older articles</a> : <span />}
+</nav>

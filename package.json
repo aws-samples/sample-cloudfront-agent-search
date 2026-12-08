@@ -1,0 +1,23 @@
+{
+  "name": "sample-cloudfront-agent-search",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Make a site behind Amazon CloudFront searchable by AI agents: a CloudFront Function pings new pages, a Lambda Web Function indexes them and serves /.well-known/search",
+  "license": "MIT-0",
+  "scripts": {
+    "build": "tsc --noEmit",
+    "test": "node --test test/*.test.mjs",
+    "synth": "cdk synth",
+    "deploy": "cdk deploy",
+    "diff": "cdk diff",
+    "seed": "node scripts/seed.mjs"
+  },
+  "devDependencies": {
+    "@types/node": "24.13.5",
+    "aws-cdk": "2.1148.1",
+    "aws-cdk-lib": "2.278.0",
+    "constructs": "10.8.1",
+    "tsx": "4.23.13",
+    "typescript": "5.9.3"
+  }
+}

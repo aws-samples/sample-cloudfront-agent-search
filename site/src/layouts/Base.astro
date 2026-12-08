@@ -1,0 +1,72 @@
+---
+import { ClientRouter } from 'astro:transitions';
+import '@fontsource-variable/bricolage-grotesque';
+import '@fontsource-variable/instrument-sans';
+import '../styles/global.css';
+import SiteHeader from '../components/SiteHeader.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import { canonicalPath, canonicalUrl } from '../lib/site.js';
+
+const {
+  title,
+  description,
+  breadcrumbs = [],
+  noindex = false,
+  canonical = true,
+  shell = 'page',
+  article,
+} = Astro.props;
+
+const path = canonicalPath(Astro.url.pathname);
+const fullTitle = path === '/' ? title : `${title} | Kettlebird`;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    {canonical && <link rel="canonical" href={canonicalUrl(path)} />}
+    {noindex && <meta name="robots" content="noindex" />}
+    <meta property="og:site_name" content="Kettlebird" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content={article ? 'article' : 'website'} />
+    {canonical && <meta property="og:url" content={canonicalUrl(path)} />}
+    {article && <meta property="article:published_time" content={article.published} />}
+    {article && <meta property="article:author" content={article.author} />}
+    {article && <meta property="article:section" content={article.section} />}
+    {article && article.tags.map((tag) => <meta property="article:tag" content={tag} />)}
+    <link rel="alternate" type="application/rss+xml" title="The Steep, the Kettlebird journal" href="/journal/rss.xml" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="theme-color" content="#0e4a54" />
+    <slot name="head" />
+    <ClientRouter />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <SiteHeader path={path} />
+    {
+      breadcrumbs.length > 0 && (
+        <nav class="breadcrumbs" aria-label="Breadcrumb">
+          <ol>
+            {breadcrumbs.map((crumb) => (
+              <li>{crumb.href ? <a href={crumb.href}>{crumb.label}</a> : <span aria-current="page">{crumb.label}</span>}</li>
+            ))}
+          </ol>
+        </nav>
+      )
+    }
+    <div class={`shell shell-${shell}`}>
+      <slot name="sidebar" />
+      <main id="main">
+        <slot />
+      </main>
+      <slot name="aside" />
+      <slot name="after" />
+    </div>
+    <SiteFooter />
+  </body>
+</html>

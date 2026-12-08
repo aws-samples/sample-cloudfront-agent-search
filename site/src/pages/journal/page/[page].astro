@@ -1,0 +1,34 @@
+---
+import Base from '../../../layouts/Base.astro';
+import ArticleList from '../../../components/ArticleList.astro';
+import JournalNav from '../../../components/JournalNav.astro';
+import Pager from '../../../components/Pager.astro';
+import { sortedArticles, pageCount, PAGE_SIZE } from '../../../lib/site.js';
+
+const raw = Astro.params.page;
+// Page 1 lives at /journal.
+if (raw === '1') return Astro.redirect('/journal', 301);
+
+const all = await sortedArticles();
+const total = pageCount(all);
+const page = /^[0-9]+$/.test(raw) ? Number(raw) : NaN;
+if (!(page >= 2 && page <= total)) return Astro.rewrite('/404');
+
+const articles = all.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
+---
+
+<Base
+  title={`The Steep, page ${page} of ${total}: older articles from the Kettlebird journal`}
+  description={`Page ${page} of ${total} of The Steep, the Kettlebird journal about tea, coffee, water and kettles.`}
+  breadcrumbs={[{ label: 'Home', href: '/' }, { label: 'Journal', href: '/journal' }, { label: `Page ${page}` }]}
+>
+  <JournalNav slot="sidebar" articles={all} current="all" />
+  <div class="wrap">
+    <div class="page-head">
+      <h1>The Steep, page {page}</h1>
+      <p class="meta">Page {page} of {total}, newest first.</p>
+    </div>
+    <ArticleList articles={articles} />
+  </div>
+  <Pager slot="after" current={page} total={total} />
+</Base>

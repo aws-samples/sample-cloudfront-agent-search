@@ -1,0 +1,176 @@
+---
+import Base from '../layouts/Base.astro';
+import Kettle from '../components/Kettle.astro';
+import ArticleFigure from '../components/ArticleFigure.astro';
+import { recipes } from '../data/recipes.js';
+import { KETTLE } from '../data/products.js';
+import { authorBySlug } from '../data/authors.js';
+import { sortedArticles, slugify, tempColor, tempPercent, formatDate, isoDate, readingMinutes } from '../lib/site.js';
+
+const articles = await sortedArticles();
+// The lead story is the newest article that is not a release note.
+const lead = articles.find((a) => a.data.category !== 'Release notes');
+const latest = articles.filter((a) => a.id !== lead.id).slice(0, 5);
+const rails = ['Tea', 'Coffee', 'Water', 'Engineering'].map((name) => ({
+  name,
+  slug: slugify(name),
+  articles: articles.filter((a) => a.data.category === name && a.id !== lead.id).slice(0, 3),
+}));
+const leadAuthor = authorBySlug(lead.data.author);
+
+// Where each drink sits on the kettle's 40–100 °C scale. `side` and `level`
+// only place the label so neighbours do not collide.
+const marks = [
+  { slug: 'whisked-matcha', label: 'Matcha', side: 'above', level: 1 },
+  { slug: 'silver-needle-white-tea', label: 'White tea', side: 'below', level: 1 },
+  { slug: 'everyday-green-tea', label: 'Green tea', side: 'above', level: 1 },
+  { slug: 'rolled-oolong', label: 'Oolong', side: 'below', level: 1 },
+  { slug: 'pour-over-coffee', label: 'Pour-over coffee', side: 'above', level: 1, flip: true },
+  { slug: 'french-press-coffee', label: 'French press', side: 'above', level: 4, flip: true },
+  { slug: 'breakfast-black-tea', label: 'Black tea', side: 'above', level: 1 },
+  { slug: 'chamomile-and-mint-infusion', label: 'Herbal infusions', side: 'below', level: 3, flip: true },
+].map((m) => {
+  const recipe = recipes.find((r) => r.slug === m.slug);
+  return { ...m, temperature: recipe.temperature };
+});
+---
+
+<Base
+  title="Kettlebird: The Steep journal and the K2 temperature kettle"
+  description="The Steep is Kettlebird's journal about tea, coffee and hot water. Kettlebird makes the K2, a 1.5 liter kettle that heats water to the degree and holds it there."
+>
+  <div class="wrap">
+    <div class="nameplate">
+      <h1>The Steep</h1>
+      <p>A journal about tea, coffee and hot water, from the people who make the Kettlebird K2 kettle.</p>
+    </div>
+
+    <div class="front">
+      <section class="lead" aria-labelledby="lead-title">
+        <ArticleFigure figure={lead.data.figure} />
+        <p class="meta">
+          <a href={`/journal/category/${slugify(lead.data.category)}`}>{lead.data.category}</a>
+        </p>
+        <h2 id="lead-title"><a href={`/journal/${lead.id}`}>{lead.data.title}</a></h2>
+        <p class="lede">{lead.data.description}</p>
+        <p class="byline">
+          By {leadAuthor.name}. <time datetime={isoDate(lead.data.date)}>{formatDate(lead.data.date)}</time>.{' '}
+          {readingMinutes(lead)} minute read.
+        </p>
+      </section>
+
+      <section class="latest" aria-labelledby="latest-title">
+        <h2 id="latest-title">Latest</h2>
+        <ol>
+          {
+            latest.map((article) => (
+              <li>
+                <h3><a href={`/journal/${article.id}`}>{article.data.title}</a></h3>
+                <p class="meta">
+                  {article.data.category}, <time datetime={isoDate(article.data.date)}>{formatDate(article.data.date)}</time>
+                </p>
+              </li>
+            ))
+          }
+        </ol>
+        <p style="margin-top:1rem;font-weight:600"><a href="/journal">All {articles.length} articles</a></p>
+      </section>
+    </div>
+  </div>
+
+  <section class="section dark" aria-labelledby="promo-title">
+    <div class="wrap promo">
+      <Kettle readout="80" steam={false} />
+      <div class="stack">
+        <h2 id="promo-title">Eighty degrees means eighty degrees.</h2>
+        <p class="lede">
+          The Kettlebird K2 heats 1.5 liters of water to any temperature from 40 °C to 100 °C, in steps of one degree,
+          and holds it within one degree for up to an hour.
+        </p>
+        <div class="actions">
+          <a class="button" href="/k2">See the K2, ${KETTLE.price}</a>
+          <a class="button button-quiet" href="/docs/getting-started">Read the setup guide</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="scale-title">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="scale-title">Every drink has a temperature</h2>
+        <p class="lede">
+          Boiling water is right for herbal infusions and wrong for almost everything else. These are the targets we
+          use, each with a <a href="/recipes">recipe</a> behind it.
+        </p>
+      </div>
+      <div class="ruler">
+        <div class="ruler-track">
+          <div class="ruler-ends" aria-hidden="true"><span>40 °C</span><span>100 °C</span></div>
+        </div>
+        <ul class="ruler-marks">
+          {
+            marks.map((m) => (
+              <li
+                class:list={['ruler-mark', m.side, { flip: m.flip }]}
+                style={`--p:${tempPercent(m.temperature).toFixed(2)}%;--c:${tempColor(m.temperature)};--level:${m.level}`}
+              >
+                <a href={`/recipes/${m.slug}`}>
+                  <span class="ruler-temp">{m.temperature} °C</span>
+                  <span class="ruler-name">{m.label}</span>
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-label="Articles by category">
+    <div class="wrap rails">
+      {
+        rails.map((rail) => (
+          <section class="rail" aria-labelledby={`rail-${rail.slug}`}>
+            <h2 id={`rail-${rail.slug}`}>{rail.name}</h2>
+            <ul>
+              {rail.articles.map((article) => (
+                <li>
+                  <h3><a href={`/journal/${article.id}`}>{article.data.title}</a></h3>
+                  <p class="meta">
+                    <time datetime={isoDate(article.data.date)}>{formatDate(article.data.date)}</time>
+                  </p>
+                </li>
+              ))}
+            </ul>
+            <p><a href={`/journal/category/${rail.slug}`}>All {rail.name.toLowerCase()} articles</a></p>
+          </section>
+        ))
+      }
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap split">
+      <div class="stack">
+        <h2>Own a K2?</h2>
+        <p>
+          The documentation covers setting up, pairing with the app, schedules, descaling and every light code. The
+          release notes for each firmware version are in the journal.
+        </p>
+        <p>
+          <a href="/docs/getting-started">Getting started</a>, <a href="/docs/light-codes">light codes</a>,{' '}
+          <a href="/journal/category/release-notes">release notes</a>, <a href="/support">support</a>
+        </p>
+      </div>
+      <div class="stack">
+        <h2>Kept working, not replaced</h2>
+        <p>
+          The filter, the lid seal and the base are all spare parts with part numbers, and descaling takes 30 g of
+          citric acid and twenty minutes. The heating element is covered for five years.
+        </p>
+        <p><a href="/shop">Parts and accessories</a></p>
+      </div>
+    </div>
+  </section>
+</Base>

@@ -1,0 +1,66 @@
+---
+import Base from '../layouts/Base.astro';
+---
+
+<Base
+  title="About Kettlebird, the company behind the K2 kettle"
+  description="Kettlebird is a small company that makes one kettle and keeps it repairable. How we started, how the K2 is built and tested, and what we will not do."
+  breadcrumbs={[{ label: 'Home', href: '/' }, { label: 'About' }]}
+>
+  <div class="wrap" style="padding-bottom:5rem">
+    <div class="page-head">
+      <h1>We make one kettle</h1>
+      <p class="lede">
+        Kettlebird is a company of fourteen people. We design, test and support a single product, the K2, and the parts
+        that keep it working.
+      </p>
+    </div>
+    <div class="prose">
+      <h2 style="margin-top:0">How it started</h2>
+      <p>
+        Kettlebird began in 2019 with a complaint about green tea. Two of us kept a thermometer next to the office
+        kettle and stood waiting for boiled water to cool to 80 °C. The first prototype was that kettle with a probe
+        taped inside and a relay on the plug. It overshot by eleven degrees, and fixing that took most of a year.
+      </p>
+      <p>
+        The original Kettlebird K1 went on sale in 2021. It had five fixed temperatures and no app. The K2 replaced it
+        in 2024 with the dial, one-degree steps, the light ring and Wi-Fi. We stopped selling the K1 the same day, and
+        we still stock its filters and seals.
+      </p>
+
+      <h2>How a K2 is tested</h2>
+      <p>Every kettle is tested on the line before it is boxed, not one in a batch:</p>
+      <ol>
+        <li>It is filled to the MAX line and boiled, and the probe reading is compared against a reference thermometer. A kettle that is more than 0.5 °C out is rejected.</li>
+        <li>It is held at 80 °C for ten minutes to check that keep warm stays within one degree.</li>
+        <li>It is emptied and switched on dry to confirm that the dry-boil guard trips.</li>
+        <li>The lid is opened and closed 20 times and the latch force is measured.</li>
+      </ol>
+      <p>
+        Each design change is also run through 12,000 boil cycles on a rig, which is about eight years of four kettles
+        a day.
+      </p>
+
+      <h2>What we will not do</h2>
+      <ul>
+        <li>We will not make the kettle depend on the app. The button and the dial always work, with or without Wi-Fi, and with or without an account.</li>
+        <li>We will not sell what the app knows about you. It knows your schedules and when you boiled water; that is listed in full under <a href="/docs/app-data-privacy">privacy of app data</a>.</li>
+        <li>We will not seal the kettle shut. The filter, the lid seal and the base are spare parts you can <a href="/shop">buy and fit yourself</a>.</li>
+      </ul>
+
+      <h2>Repairs and the end of a kettle</h2>
+      <p>
+        Outside the warranty we repair kettles at a fixed price of $45, which covers parts, labour and return postage.
+        When a K2 cannot be repaired, send it back to us: we separate the steel, the electronics and the plastics for
+        recycling and give you $15 towards a new one.
+      </p>
+
+      <h2>Getting in touch</h2>
+      <p>
+        The fastest route is the <em>Support</em> tab in the app, which sends us the kettle's firmware version and
+        recent light codes along with your message. The <a href="/support">support page</a> answers the questions we
+        hear most.
+      </p>
+    </div>
+  </div>
+</Base>

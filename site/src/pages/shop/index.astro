@@ -1,0 +1,51 @@
+---
+import Base from '../../layouts/Base.astro';
+import { products, KETTLE } from '../../data/products.js';
+---
+
+<Base
+  title="Parts and accessories for the Kettlebird K2"
+  description="Accessories, spare parts and descaling sachets for the Kettlebird K2, each with its part number, price and compatibility."
+  breadcrumbs={[{ label: 'Home', href: '/' }, { label: 'Parts' }]}
+>
+  <div class="wrap" style="padding-bottom:5rem">
+    <div class="page-head">
+      <h1>Parts and accessories</h1>
+      <p class="lede">
+        Everything that clips onto, fits inside or wears out on a K2. Every item has a part number starting with KB;
+        quote it if you contact support.
+      </p>
+    </div>
+    <table>
+      <thead>
+        <tr><th>Part number</th><th>Item</th><th>Type</th><th>Price</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="part-number">{KETTLE.partNumber}</td>
+          <td><a href="/k2">{KETTLE.name} kettle with base</a></td>
+          <td>Kettle</td>
+          <td>${KETTLE.price}</td>
+        </tr>
+        {
+          products.map((p) => (
+            <tr>
+              <td class="part-number">{p.partNumber}</td>
+              <td>
+                <a href={`/shop/${p.slug}`}>{p.name}</a>
+                <br />
+                <span class="muted">{p.blurb}</span>
+              </td>
+              <td>{p.kind}</td>
+              <td>${p.price}</td>
+            </tr>
+          ))
+        }
+      </tbody>
+    </table>
+    <p class="callout" style="margin-top:2.5rem;max-width:var(--measure)">
+      Delivery is free on orders of $60 or more and costs $6 below that. Unused accessories can be returned within 30
+      days; see the <a href="/docs/returns">returns policy</a>.
+    </p>
+  </div>
+</Base>

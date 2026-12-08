@@ -1,0 +1,29 @@
+---
+import Base from '../../../layouts/Base.astro';
+import ArticleList from '../../../components/ArticleList.astro';
+import JournalNav from '../../../components/JournalNav.astro';
+import { authorBySlug } from '../../../data/authors.js';
+import { sortedArticles } from '../../../lib/site.js';
+
+const author = authorBySlug(Astro.params.slug);
+if (!author) return Astro.rewrite('/404');
+const all = await sortedArticles();
+const articles = all.filter((a) => a.data.author === author.slug);
+---
+
+<Base
+  title={`${author.name}, ${author.role.toLowerCase()}: articles in The Steep`}
+  description={`${author.name} is ${author.role.toLowerCase()} at Kettlebird and has written ${articles.length} articles for The Steep.`}
+  breadcrumbs={[{ label: 'Home', href: '/' }, { label: 'Journal', href: '/journal' }, { label: author.name }]}
+>
+  <JournalNav slot="sidebar" articles={all} />
+  <div class="wrap" style="padding-bottom:5rem">
+    <div class="page-head">
+      <p class="meta">{author.role}</p>
+      <h1>{author.name}</h1>
+      <p class="lede">{author.bio}</p>
+    </div>
+    <h2 style="margin-bottom:1rem">Articles by {author.name}</h2>
+    <ArticleList articles={articles} heading="h3" />
+  </div>
+</Base>

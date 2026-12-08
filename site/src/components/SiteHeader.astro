@@ -1,0 +1,43 @@
+---
+const { path } = Astro.props;
+const links = [
+  { href: '/journal', label: 'Journal' },
+  { href: '/k2', label: 'The K2' },
+  { href: '/recipes', label: 'Recipes' },
+  { href: '/shop', label: 'Parts' },
+  { href: '/docs/getting-started', label: 'Docs', match: '/docs' },
+  { href: '/support', label: 'Support' },
+];
+const isCurrent = (link) => {
+  const base = link.match || link.href;
+  return path === base || path.startsWith(base + '/');
+};
+---
+
+<header class="site-header">
+  <div class="site-header-inner">
+    <a class="wordmark" href="/" aria-label="Kettlebird home">
+      <svg viewBox="0 0 40 40" width="34" height="34" aria-hidden="true" focusable="false">
+        <circle cx="20" cy="20" r="20" fill="var(--yolk)"></circle>
+        <path d="M11 29c0-9 3-15 9-15s9 6 9 15z" fill="var(--enamel-deep)"></path>
+        <path d="M13 17 6 13l1 5 5 3z" fill="var(--enamel-deep)"></path>
+        <circle cx="17.5" cy="19" r="1.4" fill="var(--yolk)"></circle>
+        <rect x="16.5" y="10" width="7" height="4" rx="2" fill="var(--enamel-deep)"></rect>
+      </svg>
+      <span>Kettlebird</span>
+    </a>
+    <nav class="site-nav" aria-label="Main">
+      <ul>
+        {
+          links.map((link) => (
+            <li>
+              <a href={link.href} aria-current={isCurrent(link) ? 'page' : undefined}>
+                {link.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+  </div>
+</header>

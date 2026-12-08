@@ -1,0 +1,21 @@
+---
+// Section navigation for the journal: categories. Sits outside <main>.
+import { categoriesOf } from '../lib/site.js';
+const { articles, current } = Astro.props;
+---
+
+<nav class="journal-nav" aria-label="Journal sections">
+  <ul>
+    <li><a href="/journal" aria-current={current === 'all' ? 'page' : undefined}>All articles</a></li>
+    {
+      categoriesOf(articles).map((c) => (
+        <li>
+          <a href={`/journal/category/${c.slug}`} aria-current={current === c.slug ? 'page' : undefined}>
+            {c.name}
+          </a>
+        </li>
+      ))
+    }
+    <li><a href="/journal/rss.xml" data-astro-reload>RSS feed</a></li>
+  </ul>
+</nav>

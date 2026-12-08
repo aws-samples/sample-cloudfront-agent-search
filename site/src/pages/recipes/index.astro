@@ -1,0 +1,38 @@
+---
+import Base from '../../layouts/Base.astro';
+import { recipes } from '../../data/recipes.js';
+import { tempColor } from '../../lib/site.js';
+
+const ordered = [...recipes].sort((a, b) => a.temperature - b.temperature);
+---
+
+<Base
+  title="Brew recipes for tea and coffee by temperature"
+  description="Nine tea and coffee recipes for the Kettlebird K2, each with a target temperature, a weight, a steep time and numbered steps."
+  breadcrumbs={[{ label: 'Home', href: '/' }, { label: 'Recipes' }]}
+>
+  <div class="wrap">
+    <div class="page-head">
+      <h1>Brew recipes</h1>
+      <p class="lede">
+        Nine recipes, coolest first. Each one gives the target temperature to set on the kettle, how much tea or
+        coffee to weigh out, and how long to wait.
+      </p>
+    </div>
+    <ul class="tiles" style="padding-bottom:5rem">
+      {
+        ordered.map((r) => (
+          <li class="tile" style={`--c:${tempColor(r.temperature)}`}>
+            <p class="tile-figure">{r.temperature} °C</p>
+            <h2>
+              <a href={`/recipes/${r.slug}`}>{r.name}</a>
+            </h2>
+            <p>
+              {r.kind}. {r.grams} g to {r.water}, {r.time}.
+            </p>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</Base>

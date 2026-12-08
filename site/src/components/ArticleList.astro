@@ -1,0 +1,22 @@
+---
+// A listing: title, standfirst and date only. Never the article text.
+import { formatDate, isoDate } from '../lib/site.js';
+const { articles, heading = 'h2' } = Astro.props;
+const Heading = heading;
+---
+
+<ul class="article-list">
+  {
+    articles.map((article) => (
+      <li>
+        <Heading>
+          <a href={`/journal/${article.id}`}>{article.data.title}</a>
+        </Heading>
+        <p>{article.data.description}</p>
+        <p class="meta">
+          <time datetime={isoDate(article.data.date)}>{formatDate(article.data.date)}</time>
+        </p>
+      </li>
+    ))
+  }
+</ul>

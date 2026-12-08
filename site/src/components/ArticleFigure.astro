@@ -1,0 +1,92 @@
+---
+// The drawing at the top of an article. Decorative: whatever it shows is also
+// said in the caption or the text.
+import Kettle from './Kettle.astro';
+import { tempColor, tempPercent } from '../lib/site.js';
+
+const { figure } = Astro.props;
+const W = 720;
+const H = 260;
+const x = (t) => 40 + (tempPercent(t) / 100) * (W - 80);
+const bars = figure.bars || [];
+const max = Math.max(1, ...bars.map((b) => b.value));
+---
+
+<figure class="article-figure">
+  {
+    figure.kind === 'scale' && (
+      <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={figure.caption} focusable="false">
+        <defs>
+          <linearGradient id="fig-scale" x1="0" x2="1" y1="0" y2="0">
+            <stop offset="0" stop-color="#2e7f9a" />
+            <stop offset="0.53" stop-color="#eeb034" />
+            <stop offset="1" stop-color="#c43e26" />
+          </linearGradient>
+        </defs>
+        <rect x="40" y="150" width={W - 80} height="36" rx="18" fill="url(#fig-scale)" />
+        {[40, 50, 60, 70, 80, 90, 100].map((t) => (
+          <text x={x(t)} y="222" text-anchor="middle" font-size="16" fill="#485654" font-family="sans-serif">
+            {t}
+          </text>
+        ))}
+        <line x1={x(figure.value)} x2={x(figure.value)} y1="60" y2="196" stroke="#15211f" stroke-width="4" stroke-linecap="round" />
+        <text
+          x={x(figure.value) + (figure.value > 85 ? -14 : 14)}
+          y="112"
+          text-anchor={figure.value > 85 ? 'end' : 'start'}
+          font-size="88"
+          font-weight="800"
+          letter-spacing="-4"
+          fill={tempColor(figure.value)}
+          font-family="'Bricolage Grotesque Variable', sans-serif"
+        >
+          {figure.value}°
+        </text>
+      </svg>
+    )
+  }
+  {
+    figure.kind === 'kettle' && (
+      <div class="article-figure-kettle">
+        <Kettle ring={figure.ring || 'var(--ring-green)'} readout={figure.readout || '80'} label={figure.caption} />
+      </div>
+    )
+  }
+  {
+    figure.kind === 'curve' && (
+      <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={figure.caption} focusable="false">
+        <line x1="40" x2={W - 40} y1="70" y2="70" stroke="#c43e26" stroke-width="2" stroke-dasharray="8 8" />
+        <text x={W - 40} y="56" text-anchor="end" font-size="18" fill="#c43e26" font-family="sans-serif">
+          {figure.value} °C
+        </text>
+        <path
+          d={`M40 ${H - 40} C 220 ${H - 60}, 300 90, 430 74 S 600 70, ${W - 40} 70`}
+          fill="none"
+          stroke="#0e4a54"
+          stroke-width="6"
+          stroke-linecap="round"
+        />
+        <line x1="40" x2={W - 40} y1={H - 30} y2={H - 30} stroke="#c6d1cd" stroke-width="2" />
+        <circle cx="430" cy="74" r="9" fill="#eeb034" stroke="#15211f" stroke-width="3" />
+      </svg>
+    )
+  }
+  {
+    figure.kind === 'bars' && (
+      <svg viewBox={`0 0 ${W} ${40 + bars.length * 56}`} role="img" aria-label={figure.caption} focusable="false">
+        {bars.map((bar, i) => (
+          <g transform={`translate(0 ${20 + i * 56})`}>
+            <text x="230" y="27" text-anchor="end" font-size="18" fill="#15211f" font-family="sans-serif">
+              {bar.label}
+            </text>
+            <rect x="246" y="6" width={Math.max(6, (bar.value / max) * 360)} height="30" rx="6" fill={i === 0 ? '#0e4a54' : '#2e7f9a'} />
+            <text x={258 + Math.max(6, (bar.value / max) * 360)} y="28" font-size="18" font-weight="700" fill="#15211f" font-family="sans-serif">
+              {bar.value} {figure.unit}
+            </text>
+          </g>
+        ))}
+      </svg>
+    )
+  }
+  <figcaption>{figure.caption}</figcaption>
+</figure>

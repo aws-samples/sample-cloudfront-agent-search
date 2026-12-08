@@ -1,0 +1,47 @@
+---
+import Base from '../../layouts/Base.astro';
+import { products } from '../../data/products.js';
+
+const product = products.find((p) => p.slug === Astro.params.slug);
+if (!product) return Astro.rewrite('/404');
+---
+
+<Base
+  title={`${product.name} (${product.partNumber}) for the Kettlebird K2`}
+  description={`${product.name}, part number ${product.partNumber}, $${product.price}. ${product.blurb}`}
+  breadcrumbs={[{ label: 'Home', href: '/' }, { label: 'Parts', href: '/shop' }, { label: product.name }]}
+>
+  <article class="wrap" style="padding-bottom:5rem">
+    <div class="page-head">
+      <p class="meta">{product.kind}, part number <span class="part-number">{product.partNumber}</span></p>
+      <h1>{product.name}</h1>
+      <p class="lede">{product.blurb}</p>
+      <p class="price">${product.price}</p>
+    </div>
+    <div class="split">
+      <div class="prose">
+        {product.description.map((text) => <p>{text}</p>)}
+        <h2>Compatibility</h2>
+        <p>{product.compatibility}</p>
+        <h2>Care</h2>
+        <p>{product.care}</p>
+        <h2>In the box</h2>
+        <ul>
+          {product.inBox.map((item) => <li>{item}</li>)}
+        </ul>
+      </div>
+      <div class="stack">
+        <h2>Specifications</h2>
+        <table class="spec-table">
+          <tbody>
+            <tr><th scope="row">Part number</th><td>{product.partNumber}</td></tr>
+            {product.specs.map(([label, value]) => <tr><th scope="row">{label}</th><td>{value}</td></tr>)}
+          </tbody>
+        </table>
+        <p class="muted">
+          Order by part number in the Kettlebird app under <em>Shop</em>. Covered by the <a href="/docs/returns">30-day returns policy</a>.
+        </p>
+      </div>
+    </div>
+  </article>
+</Base>

@@ -1,0 +1,42 @@
+---
+import Base from '../../layouts/Base.astro';
+import ArticleList from '../../components/ArticleList.astro';
+import JournalNav from '../../components/JournalNav.astro';
+import Pager from '../../components/Pager.astro';
+import { sortedArticles, pageCount, PAGE_SIZE } from '../../lib/site.js';
+
+// /journal?sort=oldest is the same page in reverse order, with the same canonical URL.
+const oldestFirst = Astro.url.searchParams.get('sort') === 'oldest';
+const all = await sortedArticles();
+const ordered = oldestFirst ? [...all].reverse() : all;
+const articles = ordered.slice(0, PAGE_SIZE);
+---
+
+<Base
+  title="The Steep: a journal about tea, coffee and hot water"
+  description="The Steep is the Kettlebird journal: tea and coffee craft, water chemistry, kettle engineering, buying guides and firmware release notes."
+  breadcrumbs={[{ label: 'Home', href: '/' }, { label: 'Journal' }]}
+>
+  <JournalNav slot="sidebar" articles={all} current="all" />
+  <div class="wrap">
+    <div class="page-head">
+      <h1>The Steep</h1>
+      <p class="lede">
+        The Kettlebird journal. Tea and coffee craft, what is in your water, how a kettle works, and the release notes
+        for every firmware version.
+      </p>
+      <p class="meta">
+        {all.length} articles, {oldestFirst ? 'oldest first' : 'newest first'}.{' '}
+        {
+          oldestFirst ? (
+            <a href="/journal">Show newest first</a>
+          ) : (
+            <a href="/journal?sort=oldest">Show oldest first</a>
+          )
+        }
+      </p>
+    </div>
+    <ArticleList articles={articles} />
+  </div>
+  <Pager slot="after" current={1} total={pageCount(all)} />
+</Base>

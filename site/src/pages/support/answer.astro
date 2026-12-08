@@ -1,0 +1,38 @@
+---
+// One support answer per page, selected by a query parameter: /support/answer?id=7.
+// The parameter is part of the page's identity, so the canonical URL keeps it.
+import Base from '../../layouts/Base.astro';
+import { faq } from '../../data/faq.js';
+import { siteOrigin } from '../../lib/site.js';
+
+const answers = faq.flatMap((group) => group.items.map((item) => ({ ...item, group: group.group })));
+const id = Number(Astro.url.searchParams.get('id'));
+const answer = Number.isInteger(id) && id >= 1 ? answers[id - 1] : undefined;
+if (!answer) return Astro.rewrite('/404');
+
+const strip = (html) => html.replace(/<[^>]+>/g, '');
+const canonical = `${siteOrigin()}/support/answer?id=${id}`;
+const reference = `SUP-${String(id).padStart(3, '0')}`;
+---
+
+<Base
+  title={`${answer.q} (support answer ${id})`}
+  description={strip(answer.a).slice(0, 150)}
+  breadcrumbs={[{ label: 'Home', href: '/' }, { label: 'Support', href: '/support' }, { label: `Answer ${id}` }]}
+  canonical={false}
+>
+  <link rel="canonical" href={canonical} slot="head" />
+  <div class="wrap" style="padding-bottom:5rem">
+    <div class="page-head">
+      <p class="lede">{answer.group} · support answer {id} of {answers.length}</p>
+      <h1>{answer.q}</h1>
+    </div>
+    <div class="stack-lg">
+      <p set:html={answer.a} />
+      <p>
+        Quote reference <strong>{reference}</strong> if you write to support about this answer. All {answers.length} answers
+        are on the <a href="/support">support page</a>.
+      </p>
+    </div>
+  </div>
+</Base>

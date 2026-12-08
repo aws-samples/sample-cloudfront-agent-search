@@ -1,0 +1,74 @@
+---
+import Base from '../layouts/Base.astro';
+---
+
+<Base
+  title="Service status of the Kettlebird cloud"
+  description="Current status of the services behind the Kettlebird app: sign-in, schedules, firmware delivery and remote control."
+  breadcrumbs={[{ label: 'Home', href: '/' }, { label: 'Service status' }]}
+>
+  <div class="wrap" style="padding-bottom:5rem">
+    <div class="page-head">
+      <h1>Service status</h1>
+      <p class="lede">
+        The kettle heats water without the internet. The services listed here are only needed for remote control from
+        outside your home, for syncing schedules between phones and for firmware updates.
+      </p>
+    </div>
+    <section aria-labelledby="status-title" class="stack">
+      <h2 id="status-title">Right now</h2>
+      <div id="status-board" data-endpoint="/api/status.json" aria-live="polite">
+        <p class="muted">Loading…</p>
+      </div>
+    </section>
+  </div>
+</Base>
+
+<script>
+  // The status board is filled in by the browser, not the server.
+  const LABELS = { operational: 'Working normally', degraded: 'Slower than usual', outage: 'Not working' };
+
+  function el(tag, text, attrs = {}) {
+    const node = document.createElement(tag);
+    if (text) node.textContent = text;
+    for (const [key, value] of Object.entries(attrs)) node.setAttribute(key, value);
+    return node;
+  }
+
+  async function loadStatus() {
+    const board = document.getElementById('status-board');
+    if (!board) return;
+    try {
+      const response = await fetch(board.dataset.endpoint, { headers: { Accept: 'application/json' } });
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      const data = await response.json();
+
+      const list = el('ul', '', { class: 'status-list' });
+      for (const component of data.components) {
+        const item = el('li');
+        item.append(
+          el('strong', component.name),
+          el('span', LABELS[component.status] || component.status, {
+            class: 'status-pill',
+            'data-status': component.status,
+          }),
+          el('p', `${component.note} (${component.id})`),
+        );
+        list.append(item);
+      }
+
+      const nodes = [list];
+      for (const incident of data.incidents) {
+        nodes.push(el('h3', incident.title), el('p', incident.summary));
+      }
+      nodes.push(el('p', `Checked at ${data.generatedAt}`, { class: 'meta' }));
+      board.replaceChildren(...nodes);
+    } catch (error) {
+      board.replaceChildren(
+        el('p', 'The status could not be loaded. Reload the page to try again. Your kettle is not affected.'),
+      );
+    }
+  }
+
+  document.addEventListener('astro:page-load', loadStatus);
+</script>
